@@ -6,7 +6,7 @@ directly, only python3 - same as talking to an already-running daemon
 already only ever meant (`clide.py`, never a Java client - see its own
 docstring).
 
-What this script does: resolves `java` (on PATH) and `clide.jar` (next to
+What this script does: builds clide.jar first if it is missing or stale (build_clide.py, javac only - no Ant), resolves `java` (on PATH) and `clide.jar` (next to
 this script - the two are meant to live side by side, same as `clide.py`
 already does), forwards --human and the project path unchanged, and launches
 the daemon *detached* from this script's own lifetime - its own process
@@ -153,21 +153,15 @@ def find_java() -> str:
 
 
 def find_jar() -> str:
-	"""clide.jar, expected next to this script - the two are meant to be run
-	from the same place (see the module docstring), never one found via PATH
-	and the other via cwd. A missing jar means "not built yet", not "not
-	found": pointed at `ant dist`, the only supported way to produce it (see
-	CODING.md) - never at a stray `-cp build/classes` invocation, which is
-	missing the resources clide.jar carries for the daemon's own runtime use
-	(the jdtls archive, the vendored JUnit jars - see CLAUDE.md).
+	"""clide.jar, next to this script - built here, from Python (javac + zipfile,
+	see build_clide.py), when it is missing or older than the sources, the
+	libraries or the jdtls archive it is made of. No Ant needed: `ant dist`
+	still produces the same jar and stays the way to run clide's own unit tests.
+	Never a stray `-cp build/classes` run, which lacks the resources the jar
+	carries (the jdtls archive, the vendored JUnit jars - see CLAUDE.md).
 	"""
-	jar = Path(__file__).resolve().parent / JAR_NAME
-	if not jar.is_file():
-		sys.exit(
-			f"start_clide.py: {jar} not found - build it first with 'ant dist' "
-			"(see CLAUDE.md), or place clide.jar next to this script."
-		)
-	return str(jar)
+	import build_clide
+	return build_clide.ensure_jar()
 
 
 def spawn_detached(command: List[str], log_path: Path) -> subprocess.Popen:

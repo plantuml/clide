@@ -52,7 +52,13 @@ the first, `clide.py` for the second — the daemon is still a JVM program
 underneath, but nothing about using clide requires typing `java` yourself
 any more than it requires typing `ant`.
 
-**Build the daemon with `ant` only, never with `gradlew`/Gradle.** The Gradle
+**Nothing to build by hand any more: `start_clide.py` builds `clide.jar` itself**
+(`build_clide.py`: `javac` + Python's `zipfile`, ~4 s, only when the jar is missing
+or older than the sources/libs; `python3 build_clide.py --force` rebuilds anyway).
+Only a JDK on PATH is needed — no Ant. The paragraph below applies to clide's
+own unit tests and to anyone preferring Ant.
+
+**Otherwise, build the daemon with `ant` only, never with `gradlew`/Gradle.** The Gradle
 wrapper downloads its distribution from `services.gradle.org`, a domain
 not reachable from a Claude sandbox (403 verified) — `gradlew`/
 `gradlew.bat` will therefore always fail in this environment. `ant`
